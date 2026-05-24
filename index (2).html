@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+</head>
+
+<body>
+  
+</body>
+
+</html><!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easy Image Compressor</title>
+    <link rel="icon" href="logo.png" type="image/png">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+        }
+        .logo {
+            width: 120px;
+            margin-bottom: 15px;
+        }
+        h2 { color: #333; margin-bottom: 20px; }
+        .input-group { margin: 15px 0; text-align: left; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+        input[type="file"], input[type="number"] { 
+            width: 100%; 
+            padding: 12px; 
+            border: 2px solid #eee; 
+            border-radius: 8px; 
+            box-sizing: border-box;
+        }
+        #status { font-weight: bold; color: #007bff; margin: 20px 0; }
+        .download-btn {
+            display: none;
+            background-color: #28a745;
+            color: white;
+            padding: 14px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.3s;
+            width: 100%;
+        }
+        .download-btn:hover { background-color: #218838; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Yahan aapka Logo aayega -->
+        <img src="logo.png" alt="Logo" class="logo">
+        
+        <h2>Image Compressor</h2>
+        
+        <div class="input-group">
+            <label>Photo Select Karein:</label>
+            <input type="file" id="upload" accept="image/*">
+        </div>
+
+        <div class="input-group">
+            <label>Target Size (KB):</label>
+            <input type="number" id="targetSize" value="500" placeholder="e.g. 500">
+        </div>
+        
+        <p id="status">File select karein...</p>
+        <a id="downloadBtn" class="download-btn">Download Compressed Photo</a>
+    </div>
+
+    <!-- JavaScript Library -->
+    <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.0/dist/browser-image-compression.js"></script>
+
+    <script>
+        const input = document.getElementById('upload');
+        const targetInput = document.getElementById('targetSize');
+        const status = document.getElementById('status');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        input.addEventListener('change', async (event) => {
+            const imageFile = event.target.files[0];
+            if (!imageFile) return;
+
+            const targetKB = parseInt(targetInput.value);
+            status.innerText = "Compress ho raha hai...";
+            downloadBtn.style.display = "none";
+
+            const options = {
+                maxSizeMB: targetKB / 1024,
+                maxWidthOrHeight: 1920,
+                useWebWorker: true
+            };
+
+            try {
+                const compressedFile = await imageCompression(imageFile, options);
+                const finalSizeKB = (compressedFile.size / 1024).toFixed(2);
+                
+                status.innerText = `Success! Nayi size: ${finalSizeKB} KB`;
+                
+                const url = URL.createObjectURL(compressedFile);
+                downloadBtn.href = url;
+                downloadBtn.download = "compressed_" + imageFile.name;
+                downloadBtn.style.display = "inline-block";
+            } catch (error) {
+                status.innerText = "Error: Compression failed!";
+            }
+        });
+    </script>
+</body>
+</html>
